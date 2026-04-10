@@ -33,10 +33,15 @@ _byan/
 .claude/
 .playwright-mcp/
 
-# Sources lourdes (references internes, non requises pour faire tourner le site)
-figma/_api/
-tests/screenshots/
-tests/figma-frames/
+# Sources, docs de soutenance et tests — pas necessaires au runtime du site
+figma/
+tests/
+dev-server.js
+HEBERGEUR-BENCHMARK.md
+JUSTIFICATIONS-CHOIX.md
+zephyr_contenu_web.docx.md
+zephyr_note_juridique.docx.md
+zephyr_cours_juridique.html
 Textes*Concept*.md
 
 # Caches Docker eventuels
