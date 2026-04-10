@@ -101,8 +101,53 @@ const linkedinPartnerId = import.meta.env.PUBLIC_LINKEDIN_PARTNER_ID ?? '';
       // ce comportement à l'article 9.
     }
 
+    // ========== Simulateur analytics local ==========
+    // Envoie les evenements a /api/analytics/event pour alimenter la page
+    // /demo-analytics. Aucune donnee personnelle, aucun service tiers, aucune
+    // persistance disque cote serveur. Objectif pedagogique uniquement.
+    function readLocalConsent() {
+      var match = document.cookie.match(/(?:^|; )zephyr_consent=([^;]+)/);
+      if (!match) return null;
+      try {
+        return JSON.parse(decodeURIComponent(match[1]));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function sendLocalEvent(type, consent) {
+      try {
+        var payload = {
+          type: type,
+          page: location.pathname,
+          consent: consent
+            ? { analytics: consent.analytics === true, marketing: consent.marketing === true }
+            : null,
+        };
+        fetch('/api/analytics/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(function () { /* silencieux : demo pedagogique */ });
+      } catch (e) { /* silencieux */ }
+    }
+
+    // page_view : envoye une seule fois par chargement, uniquement si la
+    // categorie analytics a ete acceptee (conforme CNIL delib 2020-091).
+    var initialConsent = readLocalConsent();
+    if (initialConsent && initialConsent.analytics === true) {
+      sendLocalEvent('page_view', initialConsent);
+    }
+
     window.addEventListener('zephyr:consent-changed', function (e) {
       applyConsent(e.detail);
+      // consent_changed : tracer uniquement les choix reels de l'utilisateur,
+      // pas le replay du cookie au chargement (source=init). Le consentement
+      // lui-meme n'a pas besoin de consentement (art. 7(1) RGPD — preuve).
+      if (e.detail && e.detail.source === 'user') {
+        sendLocalEvent('consent_changed', e.detail);
+      }
     });
   })();
 </script>

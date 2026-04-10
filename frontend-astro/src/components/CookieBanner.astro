@@ -345,6 +345,7 @@
     analytics: boolean;
     marketing: boolean;
     ts: number;
+    source?: 'user' | 'init';
   }
 
   const COOKIE_NAME = 'zephyr_consent';
@@ -376,7 +377,7 @@
     return null;
   }
 
-  function writeConsent(state: Omit<ConsentState, 'v' | 'ts'>): ConsentState {
+  function writeConsent(state: Omit<ConsentState, 'v' | 'ts' | 'source'>): ConsentState {
     const full: ConsentState = {
       v: COOKIE_VERSION,
       analytics: !!state.analytics,
@@ -384,7 +385,10 @@
       ts: Date.now(),
     };
     setCookie(COOKIE_NAME, JSON.stringify(full), COOKIE_MAX_DAYS);
-    window.dispatchEvent(new CustomEvent('zephyr:consent-changed', { detail: full }));
+    // source=user : choix effectif de l'utilisateur (compte dans les stats RGPD)
+    window.dispatchEvent(
+      new CustomEvent('zephyr:consent-changed', { detail: { ...full, source: 'user' } })
+    );
     return full;
   }
 
@@ -442,7 +446,10 @@
   } else {
     // Consentement déjà stocké : émettre l'état courant pour qu'Analytics.astro
     // charge les scripts opt-in au chargement initial de la page.
-    window.dispatchEvent(new CustomEvent('zephyr:consent-changed', { detail: existing }));
+    // source=init : replay du cookie, ne doit PAS compter comme un nouveau choix.
+    window.dispatchEvent(
+      new CustomEvent('zephyr:consent-changed', { detail: { ...existing, source: 'init' } })
+    );
   }
 
   document.querySelectorAll<HTMLElement>('[data-cookie-action]').forEach((el) => {

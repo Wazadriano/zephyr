@@ -31,15 +31,30 @@ Le site est ensuite disponible sur :
 
 ## Pages publiées
 
-- `/` — Accueil
-- `/l-agence` — L'agence
-- `/nos-expertises` — Expertises
-- `/nos-realisations` — Portfolio
-- `/contact` — Formulaire de contact (CSRF + consentement RGPD)
-- `/mentions-legales` — LCEN art. 6-III
-- `/politique-confidentialite` — RGPD art. 13
-- `/cgv` — Conditions générales de vente
-- `/cgu` — Conditions générales d'utilisation
+Le site compte 10 pages, regroupées en trois catégories : pages commerciales, pages légales obligatoires et une page de démonstration pédagogique.
+
+### Pages commerciales
+
+- **`/`** — **Accueil.** Vitrine principale de l'agence : hero, présentation des quatre expertises (branding, UX/UI, développement, social media), aperçu de réalisations et appel à l'action vers le formulaire de contact.
+- **`/l-agence`** — **L'agence.** Présentation de Zephyr Studio : histoire, valeurs, manifeste, équipe (photos + rôles) et culture d'entreprise.
+- **`/nos-expertises`** — **Nos expertises.** Détail des quatre pôles de compétences avec méthodologie, livrables, cas d'usage et technologies employées.
+- **`/nos-realisations`** — **Nos réalisations.** Portfolio de projets clients (fictifs) avec fiches détaillées : contexte, problématique, solution apportée et résultats.
+- **`/contact`** — **Contact.** Formulaire sécurisé avec jeton CSRF double-submit cookie, case de consentement RGPD obligatoire (non pré-cochée), rate limiting 5 requêtes / 15 min, validation côté serveur et sanitization XSS. Champ « motif de demande » pour router l'email vers la bonne expertise.
+
+### Pages légales obligatoires
+
+- **`/mentions-legales`** — **Mentions légales.** Conformes à la **LCEN art. 6-III** : identité complète de l'éditeur (raison sociale, RCS, SIRET, siège), directeur de la publication, hébergeur (Scaleway SAS, Paris PAR1), propriété intellectuelle, déclaration CNIL.
+- **`/politique-confidentialite`** — **Politique de confidentialité.** Conforme à l'**article 13 RGPD** : finalités et bases légales de chaque traitement, durées de conservation, destinataires, transferts hors UE (aucun), droits des personnes (accès, rectification, effacement, opposition, portabilité, limitation), procédure d'exercice, délégué à la protection, droit de réclamation CNIL.
+- **`/cgv`** — **Conditions générales de vente.** CGV B2B complètes : objet, commande, prix et paiement, livraison, propriété intellectuelle, garanties, responsabilité, résiliation, force majeure, médiation, juridiction compétente.
+- **`/cgu`** — **Conditions générales d'utilisation.** CGU du site : accès au service, propriété intellectuelle, comportement utilisateur, liens hypertextes, cookies (renvoi vers la politique de confidentialité), limitation de responsabilité, modifications.
+
+### Page de démonstration pédagogique
+
+- **`/demo-analytics`** — **Démo analytics locale (noindex).** Tableau de bord en direct d'un simulateur d'analytics écrit pour le projet : chaque navigation sur le site (après consentement) et chaque changement de préférence cookies est envoyé à un collecteur Express en mémoire (anneau de 500 événements, IP anonymisées en /24 ou /48, aucune persistance disque). Permet de vérifier concrètement que :
+  - Aucun `page_view` n'est enregistré tant que la catégorie analytics n'est pas acceptée (CNIL délibération 2020-091).
+  - Les `consent_changed` sont systématiquement tracés, comme preuve exigée par l'art. 7(1) RGPD.
+  - Aucune donnée ne quitte le serveur applicatif (pas de GA4, pas de Meta Pixel, pas de LinkedIn Insight Tag).
+  La page est servie avec `noindex` car elle n'a pas vocation à être référencée. Elle rafraîchit automatiquement ses compteurs toutes les 5 secondes via un appel à `/api/analytics/stats`.
 
 ## Structure
 

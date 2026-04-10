@@ -253,6 +253,130 @@ app.get("/api/health", function (req, res) {
   res.json({ status: "ok" });
 });
 
+// ==================== SIMULATEUR ANALYTICS LOCAL ====================
+// Collecteur d'evenements en memoire, destine a la page /demo-analytics.
+// Objectif pedagogique : montrer que le consentement cookies est bien respecte
+// sans jamais envoyer de donnees a Google / Meta / LinkedIn.
+//
+// Design RGPD :
+//   - Ring buffer de 500 evenements, stockage en memoire uniquement
+//     (perdu au redemarrage, zero persistance = zero obligation de purge)
+//   - IP anonymisee en /24 (IPv4) ou /48 (IPv6) cote serveur
+//   - Aucune donnee personnelle collectee (pas de nom, email, user-agent)
+//   - consent_changed est capture sans consentement (preuve art. 7(1) RGPD)
+//   - page_view n'est capture que si l'utilisateur a accepte la categorie analytics
+var ANALYTICS_MAX_EVENTS = 500;
+var analyticsEvents = [];
+var serverStartedAt = new Date().toISOString();
+
+function anonymizeIp(ip) {
+  if (!ip || typeof ip !== "string") return "unknown";
+  // Normalise les IPv4-mapped IPv6 (::ffff:1.2.3.4)
+  var cleaned = ip.replace(/^::ffff:/i, "");
+  // IPv4 -> /24
+  if (cleaned.indexOf(".") !== -1) {
+    var parts = cleaned.split(".");
+    if (parts.length === 4) return parts[0] + "." + parts[1] + "." + parts[2] + ".0";
+  }
+  // IPv6 -> /48 (3 premiers groupes)
+  if (cleaned.indexOf(":") !== -1) {
+    var parts6 = cleaned.split(":");
+    return parts6.slice(0, 3).join(":") + "::";
+  }
+  return "unknown";
+}
+
+function addAnalyticsEvent(evt) {
+  analyticsEvents.push(evt);
+  if (analyticsEvents.length > ANALYTICS_MAX_EVENTS) {
+    analyticsEvents.shift();
+  }
+}
+
+// Rate limit propre aux analytics (distinct du formulaire contact) :
+// 60 evenements / minute / IP, largement assez pour une navigation normale.
+var analyticsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: false,
+  legacyHeaders: false,
+  message: { success: false, error: "Trop d'evenements." },
+});
+
+// POST /api/analytics/event — collecte un evenement simule
+app.post("/api/analytics/event", analyticsLimiter, function (req, res) {
+  var body = req.body || {};
+  var type = body.type;
+  var allowedTypes = ["page_view", "consent_changed", "form_submit"];
+  if (allowedTypes.indexOf(type) === -1) {
+    return res.status(400).json({ success: false, error: "type invalide" });
+  }
+
+  // Sanitize le pathname : on ne garde que les pathnames raisonnables
+  var page = typeof body.page === "string" ? body.page.slice(0, 200) : "";
+  if (page && !/^\/[a-zA-Z0-9\-_\/]*$/.test(page)) {
+    page = "/invalid";
+  }
+
+  var consent = body.consent && typeof body.consent === "object" ? {
+    analytics: body.consent.analytics === true,
+    marketing: body.consent.marketing === true,
+  } : null;
+
+  var evt = {
+    id: crypto.randomBytes(4).toString("hex"),
+    type: type,
+    page: page,
+    consent: consent,
+    ip: anonymizeIp(req.ip),
+    ts: new Date().toISOString(),
+  };
+
+  addAnalyticsEvent(evt);
+  res.json({ success: true });
+});
+
+// GET /api/analytics/stats — stats agregees pour la page /demo-analytics
+app.get("/api/analytics/stats", function (req, res) {
+  var total = analyticsEvents.length;
+  var byType = { page_view: 0, consent_changed: 0, form_submit: 0 };
+  var byPage = {};
+  var consentStats = {
+    total_choices: 0,
+    accepted_analytics: 0,
+    accepted_marketing: 0,
+    accepted_all: 0,
+    rejected_all: 0,
+  };
+
+  analyticsEvents.forEach(function (e) {
+    byType[e.type] = (byType[e.type] || 0) + 1;
+    if (e.type === "page_view" && e.page) {
+      byPage[e.page] = (byPage[e.page] || 0) + 1;
+    }
+    if (e.type === "consent_changed" && e.consent) {
+      consentStats.total_choices++;
+      if (e.consent.analytics) consentStats.accepted_analytics++;
+      if (e.consent.marketing) consentStats.accepted_marketing++;
+      if (e.consent.analytics && e.consent.marketing) consentStats.accepted_all++;
+      if (!e.consent.analytics && !e.consent.marketing) consentStats.rejected_all++;
+    }
+  });
+
+  // Les 20 derniers evenements, plus recents en premier
+  var recent = analyticsEvents.slice(-20).reverse();
+
+  res.json({
+    total: total,
+    byType: byType,
+    byPage: byPage,
+    consentStats: consentStats,
+    recent: recent,
+    serverStartedAt: serverStartedAt,
+    maxBuffer: ANALYTICS_MAX_EVENTS,
+  });
+});
+
 app.listen(PORT, function () {
   console.log("Zephyr Studio API — port " + PORT + " (" + NODE_ENV + ")");
   if (smtpHost) {
