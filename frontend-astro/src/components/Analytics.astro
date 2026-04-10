@@ -1,0 +1,108 @@
+---
+// Chargement conditionnel des traceurs tiers selon le consentement cookies.
+// Aucun script n'est chargé avant l'événement "zephyr:consent-changed" avec
+// la catégorie correspondante à true.
+//
+// Les identifiants sont lus depuis les variables d'environnement Astro (PUBLIC_*)
+// pour être exposés côté client. Si une variable est absente, le script
+// correspondant est purement et simplement ignoré (no-op gracieux).
+//
+// Conformité CNIL (délibération 2020-091) : chargement post-consentement strict.
+// Conformité RGPD art. 6(1)(a) : base légale consentement pour analytics/marketing.
+
+const ga4Id = import.meta.env.PUBLIC_GA4_ID ?? '';
+const metaPixelId = import.meta.env.PUBLIC_META_PIXEL_ID ?? '';
+const linkedinPartnerId = import.meta.env.PUBLIC_LINKEDIN_PARTNER_ID ?? '';
+---
+
+<script
+  is:inline
+  define:vars={{ ga4Id, metaPixelId, linkedinPartnerId }}
+>
+  (function () {
+    var loaded = { analytics: false, marketing: false };
+
+    function loadGA4() {
+      if (!ga4Id || loaded.analytics) return;
+      loaded.analytics = true;
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id);
+      document.head.appendChild(script);
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      // anonymize_ip: exigence CNIL pour la mesure d'audience sous GA4.
+      gtag('config', ga4Id, { anonymize_ip: true });
+    }
+
+    function loadMetaPixel() {
+      if (!metaPixelId || loaded.marketing) return;
+      // on attend que marketing soit vrai mais on utilise le même flag pour
+      // éviter le double chargement si on réactive pendant la même session.
+      if (!window.__zephyrMarketingLoaded) {
+        window.__zephyrMarketingLoaded = true;
+      }
+      // Snippet officiel Meta — mis en fonction pour ne charger qu'après consentement.
+      (function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = true;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = true;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', metaPixelId);
+      window.fbq('track', 'PageView');
+    }
+
+    function loadLinkedInInsight() {
+      if (!linkedinPartnerId) return;
+      window._linkedin_partner_id = linkedinPartnerId;
+      window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+      window._linkedin_data_partner_ids.push(linkedinPartnerId);
+      (function (l) {
+        if (!l) {
+          window.lintrk = function (a, b) {
+            window.lintrk.q.push([a, b]);
+          };
+          window.lintrk.q = [];
+        }
+        var s = document.getElementsByTagName('script')[0];
+        var b = document.createElement('script');
+        b.type = 'text/javascript';
+        b.async = true;
+        b.src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
+        s.parentNode.insertBefore(b, s);
+      })(window.lintrk);
+    }
+
+    function applyConsent(state) {
+      if (!state) return;
+      if (state.analytics === true) {
+        loadGA4();
+      }
+      if (state.marketing === true) {
+        loadMetaPixel();
+        loadLinkedInInsight();
+      }
+      // Note : le retrait de consentement en cours de session n'arrête pas les
+      // scripts déjà chargés (limite technique des SDK tiers), mais empêche leur
+      // exécution sur les pages suivantes. La politique de confidentialité décrit
+      // ce comportement à l'article 9.
+    }
+
+    window.addEventListener('zephyr:consent-changed', function (e) {
+      applyConsent(e.detail);
+    });
+  })();
+</script>

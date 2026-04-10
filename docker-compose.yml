@@ -1,0 +1,116 @@
+# Zephyr Studio — stack docker compose (Traefik + Caddy + Express)
+#
+# Usage :
+#   docker compose up -d --build
+#
+# Tout est configure via `.env` (voir .env.example).
+
+services:
+  # --------------------------------------------------------------
+  # Traefik — reverse proxy, route par labels Docker
+  # --------------------------------------------------------------
+  traefik:
+    image: traefik:v3.1
+    container_name: zephyr-traefik
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=zephyr-net"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=INFO"
+      - "--accesslog=true"
+      - "--api.dashboard=false"
+      - "--ping=true"
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - zephyr-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # --------------------------------------------------------------
+  # Frontend — Astro static build servi par Caddy
+  # --------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend-astro
+      dockerfile: Dockerfile
+      args:
+        SITE_URL: ${PUBLIC_URL:-http://localhost}
+        PUBLIC_GA4_ID: ${PUBLIC_GA4_ID:-}
+        PUBLIC_META_PIXEL_ID: ${PUBLIC_META_PIXEL_ID:-}
+        PUBLIC_LINKEDIN_PARTNER_ID: ${PUBLIC_LINKEDIN_PARTNER_ID:-}
+    image: zephyr-studio-frontend:latest
+    container_name: zephyr-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - zephyr-net
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=zephyr-net"
+      - "traefik.http.routers.frontend.rule=Host(`${DOMAIN:-localhost}`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.routers.frontend.priority=1"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+
+  # --------------------------------------------------------------
+  # Backend — Express API (formulaire contact, CSRF, rate limit)
+  # --------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: zephyr-studio-backend:latest
+    container_name: zephyr-backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      FROM_EMAIL: ${FROM_EMAIL:-noreply@zephyr-studio.fr}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@zephyr-studio.fr}
+    depends_on:
+      - mailpit
+    networks:
+      - zephyr-net
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=zephyr-net"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN:-localhost}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.backend.entrypoints=web"
+      - "traefik.http.routers.backend.priority=10"
+      - "traefik.http.services.backend.loadbalancer.server.port=3000"
+
+  # --------------------------------------------------------------
+  # Mailpit — capture les emails envoyes par le backend
+  # UI : http://localhost:8025
+  # --------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: zephyr-mailpit
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    networks:
+      - zephyr-net
+    restart: unless-stopped
+
+networks:
+  zephyr-net:
+    driver: bridge
+    name: zephyr-net

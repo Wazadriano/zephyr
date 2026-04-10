@@ -1,0 +1,491 @@
+---
+// Bannière cookies RGPD-compliant — CNIL (délibération n° 2020-091 + CJUE Planet49).
+// Trois actions équivalentes en un clic : Tout refuser / Personnaliser / Tout accepter.
+// Le refus est aussi facile que l'acceptation (même niveau de proéminence visuelle).
+// Le panneau "Personnaliser" permet un consentement granulaire par catégorie.
+//
+// Contrat technique :
+// - Cookie zephyr_consent (première partie, SameSite=Lax, 13 mois).
+// - Emet window CustomEvent("zephyr:consent-changed", { detail: state }) à chaque choix.
+// - API globale window.zephyrConsent = { get, open, accept, reject, set }
+// - Analytics.astro écoute l'événement pour charger/ne pas charger les scripts tiers.
+---
+
+<div
+  id="cookie-banner"
+  class="cookie-banner"
+  role="dialog"
+  aria-labelledby="cookie-title"
+  aria-describedby="cookie-desc"
+  aria-modal="false"
+  hidden
+>
+  <div class="cookie-banner__inner">
+    <div>
+      <h2 id="cookie-title" class="cookie-banner__title">Respect de votre vie privée</h2>
+      <p id="cookie-desc" class="cookie-banner__text">
+        Nous utilisons des cookies strictement nécessaires au fonctionnement du site, ainsi
+        que, sous réserve de votre consentement, des cookies de mesure d'audience
+        (Google Analytics 4) et de communication marketing (Meta Pixel, LinkedIn Insight Tag).
+        Aucun traceur non essentiel n'est déposé avant votre accord explicite. Vous pouvez
+        modifier vos choix à tout moment via le lien « Gestion des cookies » en bas de page.
+        <a href="/politique-confidentialite#cookies">En savoir plus</a>.
+      </p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn cookie-banner__btn cookie-banner__btn--secondary" data-cookie-action="reject">
+        Tout refuser
+      </button>
+      <button type="button" class="btn cookie-banner__btn cookie-banner__btn--secondary" data-cookie-action="customize">
+        Personnaliser
+      </button>
+      <button type="button" class="btn cookie-banner__btn cookie-banner__btn--primary" data-cookie-action="accept">
+        Tout accepter
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  id="cookie-prefs"
+  class="cookie-prefs"
+  role="dialog"
+  aria-labelledby="cookie-prefs-title"
+  aria-modal="true"
+  hidden
+>
+  <div class="cookie-prefs__backdrop" data-cookie-action="close-prefs"></div>
+  <div class="cookie-prefs__panel">
+    <h2 id="cookie-prefs-title" class="cookie-prefs__title">Gestion des cookies</h2>
+    <p class="cookie-prefs__intro">
+      Choisissez les catégories de cookies que vous souhaitez activer. Votre choix est
+      enregistré pour treize mois conformément aux recommandations de la CNIL.
+    </p>
+
+    <div class="cookie-prefs__category">
+      <div class="cookie-prefs__category-head">
+        <div>
+          <h3>Cookies strictement nécessaires</h3>
+          <p>Indispensables au fonctionnement du site (jeton CSRF, session, mémorisation de votre choix de consentement). Base légale : intérêt légitime (art. 6(1)(f) RGPD).</p>
+        </div>
+        <label class="cookie-prefs__toggle cookie-prefs__toggle--locked">
+          <input type="checkbox" checked disabled aria-label="Cookies essentiels (toujours activés)" />
+          <span class="cookie-prefs__toggle-track"></span>
+          <span class="cookie-prefs__toggle-label">Toujours activés</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="cookie-prefs__category">
+      <div class="cookie-prefs__category-head">
+        <div>
+          <h3>Mesure d'audience</h3>
+          <p>Google Analytics 4 — analyse agrégée de la navigation pour améliorer le site (cookies _ga, _ga_*). Durée : 13 mois.</p>
+        </div>
+        <label class="cookie-prefs__toggle">
+          <input type="checkbox" data-cookie-category="analytics" />
+          <span class="cookie-prefs__toggle-track"></span>
+          <span class="cookie-prefs__toggle-label">Activer</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="cookie-prefs__category">
+      <div class="cookie-prefs__category-head">
+        <div>
+          <h3>Communication marketing</h3>
+          <p>Meta Pixel (Facebook/Instagram) et LinkedIn Insight Tag — mesure et ciblage publicitaire (cookies _fbp, _fbc, li_sugr, bcookie, lidc). Durée : 90 jours à 6 mois.</p>
+        </div>
+        <label class="cookie-prefs__toggle">
+          <input type="checkbox" data-cookie-category="marketing" />
+          <span class="cookie-prefs__toggle-track"></span>
+          <span class="cookie-prefs__toggle-label">Activer</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="cookie-prefs__actions">
+      <button type="button" class="btn cookie-prefs__btn cookie-prefs__btn--secondary" data-cookie-action="reject">
+        Tout refuser
+      </button>
+      <button type="button" class="btn cookie-prefs__btn cookie-prefs__btn--secondary" data-cookie-action="save-prefs">
+        Enregistrer mes choix
+      </button>
+      <button type="button" class="btn cookie-prefs__btn cookie-prefs__btn--primary" data-cookie-action="accept">
+        Tout accepter
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--color-dark);
+    color: var(--color-white);
+    padding: 24px var(--pad-x);
+    border-top: 2px solid var(--color-coral);
+    z-index: 1000;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
+  }
+  .cookie-banner[hidden] { display: none; }
+  .cookie-banner__inner {
+    max-width: var(--content-w);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+  .cookie-banner__title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    margin: 0 0 8px;
+  }
+  .cookie-banner__text {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--color-white);
+  }
+  .cookie-banner__text a {
+    color: var(--color-coral);
+    text-decoration: underline;
+  }
+  .cookie-banner__actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .cookie-banner__btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .cookie-banner__btn--secondary {
+    background: transparent;
+    color: var(--color-white);
+    border: 1px solid var(--color-white);
+  }
+  .cookie-banner__btn--primary {
+    background: var(--color-coral);
+    color: var(--color-white);
+    border: 1px solid var(--color-coral);
+  }
+  @media (max-width: 900px) {
+    .cookie-banner__inner {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .cookie-banner__actions {
+      flex-direction: column;
+    }
+    .cookie-banner__btn {
+      width: 100%;
+    }
+  }
+
+  .cookie-prefs {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .cookie-prefs[hidden] { display: none; }
+  .cookie-prefs__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .cookie-prefs__panel {
+    position: relative;
+    background: var(--color-white);
+    color: var(--color-dark);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-navy);
+    max-width: 720px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 40px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+  }
+  .cookie-prefs__title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    margin: 0 0 8px;
+  }
+  .cookie-prefs__intro {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-navy);
+    margin: 0 0 24px;
+  }
+  .cookie-prefs__category {
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    padding: 20px 0;
+  }
+  .cookie-prefs__category-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+  .cookie-prefs__category h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin: 0 0 6px;
+    color: var(--color-dark);
+  }
+  .cookie-prefs__category p {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-navy);
+    margin: 0;
+  }
+  .cookie-prefs__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--color-navy);
+  }
+  .cookie-prefs__toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cookie-prefs__toggle-track {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: #cccccc;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .cookie-prefs__toggle-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-white);
+    transition: transform 0.2s;
+  }
+  .cookie-prefs__toggle input:checked + .cookie-prefs__toggle-track {
+    background: var(--color-coral);
+  }
+  .cookie-prefs__toggle input:checked + .cookie-prefs__toggle-track::after {
+    transform: translateX(18px);
+  }
+  .cookie-prefs__toggle--locked .cookie-prefs__toggle-track {
+    background: var(--color-navy);
+    opacity: 0.6;
+  }
+  .cookie-prefs__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .cookie-prefs__btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .cookie-prefs__btn--secondary {
+    background: transparent;
+    color: var(--color-dark);
+    border: 1px solid var(--color-dark);
+  }
+  .cookie-prefs__btn--primary {
+    background: var(--color-coral);
+    color: var(--color-white);
+    border: 1px solid var(--color-coral);
+  }
+  @media (max-width: 640px) {
+    .cookie-prefs__panel { padding: 24px; }
+    .cookie-prefs__title { font-size: 24px; }
+    .cookie-prefs__category-head { grid-template-columns: 1fr; }
+    .cookie-prefs__actions { flex-direction: column; }
+    .cookie-prefs__btn { width: 100%; }
+  }
+</style>
+
+<script>
+  // Gestion du consentement cookies — expose une API globale window.zephyrConsent
+  // et émet un événement "zephyr:consent-changed" à chaque modification.
+  // Le composant Analytics.astro écoute cet événement pour charger conditionnellement
+  // GA4, Meta Pixel et LinkedIn Insight Tag. Aucun script tiers n'est chargé avant
+  // consentement explicite (CNIL délibération 2020-091).
+
+  interface ConsentState {
+    v: number;
+    analytics: boolean;
+    marketing: boolean;
+    ts: number;
+  }
+
+  const COOKIE_NAME = 'zephyr_consent';
+  const COOKIE_VERSION = 1;
+  // 13 mois (395 jours) — durée maximale recommandée par la CNIL avant renouvellement.
+  const COOKIE_MAX_DAYS = 395;
+
+  function getCookie(name: string): string | null {
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function setCookie(name: string, value: string, days: number): void {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+  }
+
+  function readConsent(): ConsentState | null {
+    const raw = getCookie(COOKIE_NAME);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as ConsentState;
+      if (parsed && typeof parsed === 'object' && parsed.v === COOKIE_VERSION) {
+        return parsed;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function writeConsent(state: Omit<ConsentState, 'v' | 'ts'>): ConsentState {
+    const full: ConsentState = {
+      v: COOKIE_VERSION,
+      analytics: !!state.analytics,
+      marketing: !!state.marketing,
+      ts: Date.now(),
+    };
+    setCookie(COOKIE_NAME, JSON.stringify(full), COOKIE_MAX_DAYS);
+    window.dispatchEvent(new CustomEvent('zephyr:consent-changed', { detail: full }));
+    return full;
+  }
+
+  const banner = document.getElementById('cookie-banner') as HTMLElement | null;
+  const prefs = document.getElementById('cookie-prefs') as HTMLElement | null;
+  const analyticsToggle = prefs?.querySelector<HTMLInputElement>('[data-cookie-category="analytics"]') ?? null;
+  const marketingToggle = prefs?.querySelector<HTMLInputElement>('[data-cookie-category="marketing"]') ?? null;
+
+  function showBanner() {
+    if (banner) banner.hidden = false;
+  }
+
+  function hideBanner() {
+    if (banner) banner.hidden = true;
+  }
+
+  function openPrefs() {
+    const current = readConsent();
+    if (analyticsToggle) analyticsToggle.checked = current?.analytics ?? false;
+    if (marketingToggle) marketingToggle.checked = current?.marketing ?? false;
+    if (prefs) prefs.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePrefs() {
+    if (prefs) prefs.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function accept() {
+    writeConsent({ analytics: true, marketing: true });
+    hideBanner();
+    closePrefs();
+  }
+
+  function reject() {
+    writeConsent({ analytics: false, marketing: false });
+    hideBanner();
+    closePrefs();
+  }
+
+  function savePrefs() {
+    writeConsent({
+      analytics: analyticsToggle?.checked ?? false,
+      marketing: marketingToggle?.checked ?? false,
+    });
+    hideBanner();
+    closePrefs();
+  }
+
+  // Affichage initial : pas de consentement stocké → bandeau visible.
+  const existing = readConsent();
+  if (!existing) {
+    showBanner();
+  } else {
+    // Consentement déjà stocké : émettre l'état courant pour qu'Analytics.astro
+    // charge les scripts opt-in au chargement initial de la page.
+    window.dispatchEvent(new CustomEvent('zephyr:consent-changed', { detail: existing }));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-cookie-action]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const action = el.dataset.cookieAction;
+      switch (action) {
+        case 'accept':
+          accept();
+          break;
+        case 'reject':
+          reject();
+          break;
+        case 'customize':
+          openPrefs();
+          break;
+        case 'save-prefs':
+          savePrefs();
+          break;
+        case 'close-prefs':
+          closePrefs();
+          break;
+      }
+    });
+  });
+
+  // API globale — appelée par le lien "Gestion des cookies" du footer.
+  (window as unknown as { zephyrConsent: Record<string, unknown> }).zephyrConsent = {
+    get: () => readConsent(),
+    open: () => openPrefs(),
+    accept,
+    reject,
+    set: (state: { analytics?: boolean; marketing?: boolean }) =>
+      writeConsent({
+        analytics: !!state.analytics,
+        marketing: !!state.marketing,
+      }),
+  };
+
+  // Fermeture au clavier (ESC) du panneau de préférences.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && prefs && !prefs.hidden) {
+      closePrefs();
+    }
+  });
+</script>

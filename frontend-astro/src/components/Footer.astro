@@ -1,0 +1,139 @@
+---
+// Footer - Figma: bg #122233, 3 cols CENTRÉES, titres Elsie 35px blanc,
+// corps Lato 16px blanc (lignes stackées), ligne bas Lato 24px blanc centrée.
+---
+
+<footer class="site-footer">
+  <div class="site-footer__grid">
+    <div class="site-footer__col">
+      <h3>Expertises</h3>
+      <p>Branding &amp; Stratégie</p>
+      <p>UX / UI</p>
+      <p>Développement Technique</p>
+      <p>Social Media</p>
+    </div>
+
+    <div class="site-footer__col">
+      <h3>Contact</h3>
+      <p>Zephyr Studio</p>
+      <p>12 Avenue de la Toison d'Or</p>
+      <p>06300 Nice, France</p>
+      <p>+33 (0)4 93 12 45 88</p>
+      <p><a href="mailto:hello@zephyr-studio.fr">hello@zephyr-studio.fr</a></p>
+    </div>
+
+    <div class="site-footer__col">
+      <h3>Mentions légales</h3>
+      <p><a href="/mentions-legales">Mentions légales</a></p>
+      <p><a href="/politique-confidentialite">Politique de confidentialité</a></p>
+      <p><a href="/cgu">Conditions Générales d'Utilisation</a></p>
+      <p><a href="/cgv">Conditions Générales de Vente</a></p>
+      <p><button type="button" class="site-footer__cookies" id="footer-cookie-prefs">Gestion des cookies</button></p>
+    </div>
+  </div>
+
+  <hr class="site-footer__sep" />
+  <p class="site-footer__copy">Tous droits réservés &ndash; Studio Zephyr &ndash; 2026</p>
+</footer>
+
+<script>
+  // Ouvre le panneau de préférences cookies (API exposée par CookieBanner.astro).
+  // Obligation CDC (art. 9 POC, art. 7 CGU) : lien accessible en bas de chaque page.
+  document.getElementById('footer-cookie-prefs')?.addEventListener('click', () => {
+    const api = (window as unknown as { zephyrConsent?: { open: () => void } }).zephyrConsent;
+    api?.open();
+  });
+</script>
+
+<style>
+  .site-footer {
+    background: #122233;
+    color: #ffffff;
+    padding: 60px var(--pad-x) 40px;
+  }
+
+  .site-footer__grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    text-align: center;
+  }
+
+  .site-footer__col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .site-footer__col h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 35px;
+    margin: 0 0 24px;
+    color: #ffffff;
+  }
+
+  .site-footer__col p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #ffffff;
+    margin: 0;
+    text-align: center;
+  }
+
+  .site-footer__col a,
+  .site-footer__cookies {
+    color: #ffffff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .site-footer__col a:hover,
+  .site-footer__cookies:hover { color: #df7e6d; }
+  .site-footer__cookies {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .site-footer__sep {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    max-width: 1200px;
+    margin: 60px auto 24px;
+  }
+
+  .site-footer__copy {
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 24px;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .site-footer { padding: 48px var(--pad-x) 32px; }
+    .site-footer__grid { gap: 32px; }
+    .site-footer__col h3 { font-size: 28px; margin-bottom: 16px; }
+    .site-footer__col p { font-size: 15px; }
+    .site-footer__copy { font-size: 18px; }
+    .site-footer__sep { margin: 40px auto 20px; }
+  }
+  @media (max-width: 640px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .site-footer__col h3 { font-size: 24px; }
+    .site-footer__copy { font-size: 14px; }
+  }
+</style>

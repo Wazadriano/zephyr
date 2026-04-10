@@ -1,0 +1,16 @@
+{
+  "name": "zephyr-studio-api",
+  "version": "1.0.0",
+  "description": "API backend Zephyr Studio - formulaire contact RGPD",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.0.0",
+    "nodemailer": "^8.0.4"
+  }
+}

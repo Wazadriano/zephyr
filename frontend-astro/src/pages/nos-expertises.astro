@@ -1,0 +1,225 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import StarIcon from '../components/StarIcon.astro';
+
+// Page Nos expertises Figma 52:18 - fidélité stricte au design
+// Hero: texte + image Expertises
+// Quatre expertises: titre centré + 4 blocs avec STAR 276x276 contenant le numéro Elsie 96px noir
+
+const expertises = [
+  {
+    n: '1',
+    title: 'Stratégie & Identité de Marque',
+    body: "L'art de bâtir des fondations solides. Nous ne nous contentons pas de dessiner des logos, nous créons des univers. De la définition de votre positionnement stratégique à la conception de votre charte graphique, nous construisons une identité cohérente, moderne et mémorable. Chaque élément visuel est pensé pour refléter l'âme de votre projet et captiver votre audience dès le premier regard.",
+    livrables: 'Audit stratégique, Logo, Palette chromatique, Typographies, Brandbook complet.',
+  },
+  {
+    n: '2',
+    title: 'Design Web & Expérience Utilisateur (UI/UX)',
+    body: "L'esthétique au service de la performance. Pour nous, un site web ne doit pas seulement être beau : il doit être instinctif. Nous concevons des interfaces fluides et immersives qui guident naturellement vos visiteurs vers l'action. En plaçant l'utilisateur au centre de notre réflexion, nous garantissons une navigation optimisée sur tous les supports.",
+    livrables: 'Maquettes haute fidélité, Prototypage interactif, Design mobile-first & responsive.',
+  },
+  {
+    n: '3',
+    title: 'Développement & Performance Technique',
+    body: "Une structure robuste, agile et sécurisée. Confiez-nous la création ou la refonte de votre plateforme digitale. Nous développons des solutions performantes, ultra-rapides et nativement optimisées pour le SEO. Fidèles à notre engagement, nous intégrons la sécurité des données dès la première ligne de code (Privacy by Design) pour une sérénité totale.",
+    livrables: 'Sites vitrines & E-commerce, Optimisation SEO technique, Maintenance & Sécurité.',
+  },
+  {
+    n: '4',
+    title: 'Social Media & Contenu Créatif',
+    body: "Prendre la parole avec un impact durable. Nous animons vos communautés et donnons vie à votre message à travers des contenus qui marquent les esprits. Notre objectif est de transformer vos réseaux sociaux en un véritable levier de différenciation. Nous créons du lien, engageons la conversation et bâtissons une fidélité réelle entre votre marque et votre public.",
+    livrables: 'Stratégie éditoriale, Shooting photo & Reels, Rédaction créative, Community Management.',
+  },
+];
+---
+
+<Layout title="Nos expertises - Zephyr Studio">
+  {/* HERO - texte gauche + image Expertises droite */}
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__text">
+        <h1 class="hero__title">Propulsez votre vision avec stratégie et technique</h1>
+        <p class="hero__body">
+          L'alliance de la stratégie, du design et de la performance technique.
+          Nous construisons des identités solides, des interfaces fluides et des
+          solutions digitales qui captivent et convertissent.
+        </p>
+      </div>
+      <div class="hero__image">
+        <img src="/img/expertises.png" alt="Nos expertises" width="628" height="615" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  {/* QUATRE EXPERTISES - titre Elsie 60px centre, 4 blocs avec STAR 276x276 + numero DANS l'etoile */}
+  <section class="expertises">
+    <div class="expertises__inner">
+      <h2 class="expertises__title">Quatre expertises pour réussir</h2>
+      <div class="expertises__list">
+        {expertises.map((e) => (
+          <article class="expertise">
+            <div class="expertise__badge">
+              <StarIcon size={276} />
+              <span class="expertise__number">{e.n}</span>
+            </div>
+            <div class="expertise__content">
+              <h3 class="expertise__title">{e.title}</h3>
+              <p class="expertise__body">{e.body}</p>
+              <p class="expertise__livrables"><strong>Livrables :</strong> {e.livrables}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContactForm />
+</Layout>
+
+<style>
+  /* HERO - texte gauche + image droite */
+  .hero {
+    background: #eae1c6;
+    padding: 120px var(--pad-x) 80px;
+  }
+  .hero__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 628px;
+    gap: 80px;
+    align-items: center;
+  }
+  .hero__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #000000;
+    line-height: 1.2;
+    margin: 0 0 32px;
+  }
+  .hero__body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 34px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* QUATRE EXPERTISES */
+  .expertises {
+    background: #eae1c6;
+    padding: 60px var(--pad-x) 120px;
+  }
+  .expertises__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .expertises__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    text-align: center;
+    color: #000000;
+    margin: 0 0 96px;
+  }
+  .expertises__list {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+  }
+  .expertise {
+    display: grid;
+    grid-template-columns: 276px 1fr;
+    gap: 64px;
+    align-items: flex-start;
+  }
+  /* Badge = conteneur positionne avec numero en overlay au centre de l'etoile */
+  .expertise__badge {
+    position: relative;
+    width: 276px;
+    height: 276px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .expertise__number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 96px;
+    color: #000000;
+    line-height: 1;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .expertise__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    color: #000000;
+    margin: 0 0 20px;
+  }
+  .expertise__body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0 0 20px;
+  }
+  .expertise__livrables {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .expertise__livrables strong {
+    font-weight: 700;
+  }
+
+  /* TABLET */
+  @media (max-width: 1200px) {
+    .hero__inner { grid-template-columns: 1fr; gap: 48px; }
+    .expertise {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      justify-items: center;
+      text-align: center;
+    }
+    .hero, .expertises { padding: 64px var(--pad-x); }
+    .hero__title, .expertises__title { font-size: 40px; }
+    .expertises__title { margin-bottom: 64px; }
+    .hero__body, .expertise__body, .expertise__livrables { font-size: 22px; }
+    .expertise__title { font-size: 28px; }
+    .expertise__badge { width: 220px; height: 220px; }
+    .expertise__number { font-size: 80px; }
+    .expertises__list { gap: 56px; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .hero, .expertises { padding: 40px var(--pad-x); }
+    .hero__title, .expertises__title { font-size: 28px; }
+    .hero__title { margin-bottom: 20px; }
+    .expertises__title { margin-bottom: 48px; }
+    .hero__body, .expertise__body, .expertise__livrables { font-size: 16px; line-height: 1.5; }
+    .expertise__title { font-size: 22px; }
+    .expertise__badge { width: 160px; height: 160px; }
+    .expertise__number { font-size: 60px; }
+    .expertises__list { gap: 48px; }
+  }
+</style>

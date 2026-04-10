@@ -1,0 +1,487 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import StarIcon from '../components/StarIcon.astro';
+
+// Page L'agence Figma 51:6 - fidélité stricte au design
+// Hero: titre + body + image Small First
+// Ce qui nous définit: bg #122233, 3 étoiles + valeurs
+// Notre mission: image + 3 points
+// L'équipe: 3 cadres coral avec texte dedans + carrousel
+
+const team = [
+  {
+    name: 'Yana | La Visionnaire',
+    role: 'Stratégie & Marketing',
+    bio: "C'est elle qui donne le cap. Entre analyse de marché et intuition créative, Yana structure l'invisible. Elle ne se contente pas de définir une cible, elle raconte une trajectoire. Son rôle : transformer vos ambitions en une stratégie digitale millimétrée, où chaque action a un sens et chaque KPI un objectif de performance.",
+  },
+  {
+    name: "Adriano | L'Architecte",
+    role: 'Développement Web & SEO',
+    bio: "Si Zephyr était un navire, Adriano en serait l'ingénieur. Il traduit les concepts créatifs en lignes de code robustes. Sa mission : construire des sites qui ne sont pas seulement beaux, mais techniquement irréprochables. Performance, rapidité, référencement naturel et sécurité, il s'assure que la structure digitale soit aussi solide qu'élégante.",
+  },
+  {
+    name: "Flavie | L'Esthète",
+    role: 'Direction Artistique & UI/UX',
+    bio: "Flavie donne corps à l'idée. Spécialiste de l'émotion visuelle, elle jongle avec les typographies, les couleurs et les espaces pour créer des univers mémorables. Pour elle, le design n'est pas qu'une question d'esthétique : c'est une architecture pensée pour l'utilisateur, où la fluidité du parcours rencontre la force du message.",
+  },
+  {
+    name: 'Jeanne | La Conteuse',
+    role: 'Communication digitale & Social Media',
+    bio: "Jeanne insuffle la voix et le rythme. Créatrice de contenus, elle transforme chaque message en histoire engageante et chaque publication en point de contact mémorable avec votre audience.",
+  },
+];
+
+const valeurs = [
+  { title: 'Artisanat digital', text: 'Nous façonnons chaque détail avec précision.' },
+  { title: 'Honnêteté radicale', text: 'Nous ne vous vendons pas de visibilité vide, mais des stratégies justes, éthiques et durables.' },
+  { title: 'Proximité constante', text: "Une équipe agile, réactive et à votre écoute, de la première idée à la mise en ligne." },
+];
+
+const missions = [
+  { title: 'Solutions sur-mesure', text: 'Chaque marque est unique. Nous refusons les templates génériques pour construire votre stratégie.' },
+  { title: 'Équipe intégrée', text: 'Stratégie, design, développement et contenu travaillent ensemble en collaboration, jamais isolés.' },
+  { title: 'Résultats mesurables', text: 'Pas de vanité. Nous construisons des présences digitales qui génèrent vraiment de la croissance.' },
+];
+---
+
+<Layout title="L'agence - Zephyr Studio">
+  {/* HERO - texte gauche + image Small First droite */}
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__text">
+        <h1 class="hero__title">Transformez vos idées en réalités digitales</h1>
+        <p class="hero__body">
+          Basé sous le soleil de Nice, Zephyr Studio n'est pas une agence de
+          communication classique. Nous nous définissons comme un laboratoire
+          créatif où l'esthétique contemporaine rencontre la vision stratégique.
+          Notre approche est simple : transformer des idées audacieuses en
+          réalités digitales performantes.
+        </p>
+      </div>
+      <div class="hero__image">
+        <img src="/img/small-first.png" alt="Zephyr Studio - Small first" width="370" height="634" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  {/* CE QUI NOUS DEFINIT - bg #122233, 3 stars coral 141x148 */}
+  <section class="definition">
+    <div class="definition__inner">
+      <h2 class="definition__title">Ce qui nous définit vraiment</h2>
+      <p class="definition__intro">
+        Trois principes guident notre travail au Studio. Ils ne sont pas des
+        slogans affichés au mur, mais des engagements que nous tenons chaque
+        jour, dans chaque projet.
+      </p>
+      <ul class="definition__grid">
+        {valeurs.map((v) => (
+          <li class="definition__item">
+            <div class="definition__star">
+              <StarIcon size={141} />
+            </div>
+            <h3 class="definition__name">{v.title}</h3>
+            <p class="definition__text">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* NOTRE MISSION - image gauche + 3 points droite */}
+  <section class="mission">
+    <div class="mission__inner">
+      <div class="mission__image">
+        <img src="/img/notre-mission.png" alt="Notre mission" width="534" height="759" loading="lazy" />
+      </div>
+      <div class="mission__text">
+        <h2 class="mission__title">Notre mission</h2>
+        <ul class="mission__list">
+          {missions.map((m) => (
+            <li class="mission__item">
+              <h3 class="mission__name">{m.title}</h3>
+              <p class="mission__p">{m.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {/* L'EQUIPE - 3 cadres coral avec texte dedans + carrousel (flèches) */}
+  <section class="team">
+    <div class="team__inner">
+      <h2 class="team__title">L'équipe</h2>
+      <p class="team__intro">
+        Quatre esprits différents, une même obsession : transformer vos ambitions
+        en réalités digitales.
+      </p>
+
+      <div class="carousel" id="team-carousel">
+        <div class="carousel__viewport">
+          <div class="carousel__track" id="team-track">
+            {team.map((m) => (
+              <article class="carousel__card">
+                <h3 class="carousel__name">{m.name} <span class="carousel__role">({m.role})</span></h3>
+                <p class="carousel__bio">{m.bio}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div class="carousel__nav">
+          <button type="button" class="carousel__btn" id="team-prev" aria-label="Précédent">
+            <svg viewBox="0 0 36 14" width="36" height="14" aria-hidden="true"><path d="M0 7h34M7 1L1 7l6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button type="button" class="carousel__btn" id="team-next" aria-label="Suivant">
+            <svg viewBox="0 0 36 14" width="36" height="14" aria-hidden="true"><path d="M0 7h34M29 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContactForm />
+</Layout>
+
+<style>
+  /* HERO */
+  .hero {
+    background: #eae1c6;
+    padding: 120px var(--pad-x) 100px;
+  }
+  .hero__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    gap: 80px;
+    align-items: center;
+  }
+  .hero__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #000000;
+    line-height: 1.2;
+    margin: 0 0 32px;
+  }
+  .hero__body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 34px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* CE QUI NOUS DEFINIT */
+  .definition {
+    background: #122233;
+    padding: 100px var(--pad-x);
+  }
+  .definition__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .definition__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #b6dbe5;
+    margin: 0 0 32px;
+    text-align: center;
+  }
+  .definition__intro {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 34px;
+    color: #ffffff;
+    line-height: 1.4;
+    margin: 0 auto 80px;
+    max-width: 1100px;
+    text-align: center;
+  }
+  .definition__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+  }
+  .definition__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .definition__star {
+    margin-bottom: 24px;
+  }
+  .definition__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    color: #b6dbe5;
+    margin: 0 0 16px;
+  }
+  .definition__text {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #ffffff;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* NOTRE MISSION - image gauche + texte droite */
+  .mission {
+    background: #eae1c6;
+    padding: 100px var(--pad-x);
+  }
+  .mission__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 534px 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .mission__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .mission__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #000000;
+    margin: 0 0 48px;
+  }
+  .mission__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .mission__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    color: #000000;
+    margin: 0 0 12px;
+  }
+  .mission__p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* L'EQUIPE - bg cream-light + carrousel coral */
+  .team {
+    background: #f5f0e3;
+    padding: 100px var(--pad-x);
+  }
+  .team__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .team__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #000000;
+    margin: 0 0 24px;
+  }
+  .team__intro {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 34px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0 0 64px;
+    max-width: 1300px;
+  }
+
+  /* Carrousel */
+  .carousel__viewport {
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .carousel__track {
+    display: flex;
+    gap: 24px;
+    transition: transform 0.5s ease;
+    will-change: transform;
+  }
+  .carousel__card {
+    flex: 0 0 461px;
+    min-height: 640px;
+    background: #df7e6d;
+    border-radius: 4px;
+    padding: 40px 32px;
+    box-sizing: border-box;
+    color: #000000;
+  }
+  .carousel__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    color: #000000;
+    margin: 0 0 16px;
+    line-height: 1.2;
+  }
+  .carousel__role {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 28px;
+  }
+  .carousel__bio {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 24px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .carousel__nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+  .carousel__btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #122233;
+    color: #ffffff;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .carousel__btn:hover { background: #1e3752; }
+  .carousel__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* TABLET */
+  @media (max-width: 1200px) {
+    .hero__inner, .mission__inner { grid-template-columns: 1fr; gap: 48px; }
+    .definition__grid { grid-template-columns: 1fr; gap: 56px; }
+    .hero, .definition, .mission, .team { padding: 64px var(--pad-x); }
+    .hero__title, .definition__title, .mission__title, .team__title { font-size: 40px; }
+    .mission__title, .team__title { margin-bottom: 32px; }
+    .hero__body, .definition__intro, .team__intro { font-size: 22px; }
+    .definition__intro { margin-bottom: 56px; }
+    .definition__name, .mission__name, .carousel__name { font-size: 28px; }
+    .definition__text, .mission__p, .carousel__bio { font-size: 20px; }
+    .carousel__card { flex: 0 0 380px; min-height: 520px; padding: 32px 24px; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .hero, .definition, .mission, .team { padding: 40px var(--pad-x); }
+    .hero__title, .definition__title, .mission__title, .team__title { font-size: 28px; }
+    .hero__title { margin-bottom: 20px; }
+    .hero__body, .definition__intro, .team__intro { font-size: 16px; line-height: 1.5; }
+    .definition__intro { margin-bottom: 40px; }
+    .definition__name, .mission__name, .carousel__name { font-size: 22px; }
+    .definition__text, .mission__p, .carousel__bio { font-size: 16px; }
+    .definition__star svg { width: 96px; height: 96px; }
+    .mission__list { gap: 28px; }
+    .carousel__card {
+      flex: 0 0 calc(100vw - 2 * var(--pad-x));
+      min-height: auto;
+      padding: 24px 20px;
+    }
+    .carousel__role { font-size: 18px; }
+    .carousel__btn { width: 48px; height: 48px; }
+  }
+</style>
+
+<script>
+  // Carrousel infini : on clone le premier et le dernier élément pour créer un effet de boucle
+  const track = document.getElementById('team-track');
+  const prev = document.getElementById('team-prev');
+  const next = document.getElementById('team-next');
+  if (track && prev && next) {
+    const originalCards = Array.from(track.querySelectorAll('.carousel__card')) as HTMLElement[];
+    const total = originalCards.length;
+
+    if (total > 1) {
+      // Clone premier -> fin, clone dernier -> début pour le wrap visuel
+      const firstClone = originalCards[0].cloneNode(true) as HTMLElement;
+      const lastClone = originalCards[total - 1].cloneNode(true) as HTMLElement;
+      firstClone.setAttribute('aria-hidden', 'true');
+      lastClone.setAttribute('aria-hidden', 'true');
+      track.appendChild(firstClone);
+      track.insertBefore(lastClone, originalCards[0]);
+
+      const getStep = () => {
+        const card = track.querySelector('.carousel__card') as HTMLElement | null;
+        const gap = 24;
+        return card ? card.offsetWidth + gap : 485;
+      };
+
+      // On demarre sur la 1re carte reelle (index 1 a cause du clone en prefixe)
+      let index = 1;
+      let step = getStep();
+      let isAnimating = false;
+
+      const applyTransform = (animate: boolean) => {
+        track.style.transition = animate ? 'transform 0.5s ease' : 'none';
+        track.style.transform = `translateX(${-index * step}px)`;
+      };
+
+      applyTransform(false);
+
+      const goNext = () => {
+        if (isAnimating) return;
+        isAnimating = true;
+        index++;
+        applyTransform(true);
+      };
+      const goPrev = () => {
+        if (isAnimating) return;
+        isAnimating = true;
+        index--;
+        applyTransform(true);
+      };
+
+      track.addEventListener('transitionend', () => {
+        isAnimating = false;
+        // Si on est sur le clone final, saute instantanement a la vraie 1re carte
+        if (index === total + 1) {
+          index = 1;
+          applyTransform(false);
+        }
+        // Si on est sur le clone de tete, saute instantanement a la vraie derniere
+        if (index === 0) {
+          index = total;
+          applyTransform(false);
+        }
+      });
+
+      prev.addEventListener('click', goPrev);
+      next.addEventListener('click', goNext);
+
+      window.addEventListener('resize', () => {
+        step = getStep();
+        applyTransform(false);
+      });
+    }
+  }
+</script>

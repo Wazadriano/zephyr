@@ -1,0 +1,24 @@
+---
+// Étoile coral 5 branches utilisée comme icône sur /l-agence (valeurs)
+// et comme fond derrière les numéros sur /nos-expertises.
+// Forme 5-point star avec pointes légèrement adoucies pour matcher Figma.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 120, class: className = '' } = Astro.props;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 200 200"
+  width={size}
+  height={size}
+  class={`star-icon ${className}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M100 8 L125 72 L195 76 L140 118 L160 186 L100 146 L40 186 L60 118 L5 76 L75 72 Z"
+    fill="var(--color-coral)"
+  />
+</svg>

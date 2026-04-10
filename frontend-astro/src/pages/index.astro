@@ -1,0 +1,454 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Landing Figma frame 1:3 - fidélité stricte au design
+// bg général: #eae1c6 (cream-dark), sections alternées
+
+const team = [
+  { name: 'Yana Shafran', age: 29, role: 'Communication digitale', subRole: 'Design UX/UI', img: '/img/team-yana.png' },
+  { name: 'Adriano Palamara', age: 27, role: 'Développeur IoT', subRole: 'Développeur full-stack', img: '/img/team-adriano.png' },
+  { name: 'Flavie Luxereau', age: 24, role: 'Graphisme', subRole: 'Design UX/UI, Communication digitale', img: '/img/team-flavie.png' },
+  { name: 'Jeanne Bellin', age: 21, role: 'Communication digitale', subRole: 'Design UX/UI', img: '/img/team-jeanne.png' },
+];
+
+const raisons = [
+  { n: '01', title: 'Propulsez votre croissance', text: "Donnez un nouvel élan à votre chiffre d'affaires grâce à des stratégies digitales pensées pour la performance." },
+  { n: '02', title: 'Affirmez votre identité', text: "Démarquez-vous avec un branding moderne et mémorable qui reflète l'âme de votre projet." },
+  { n: '03', title: "Cultivez l'authenticité", text: 'Engagez votre communauté sur les réseaux sociaux avec un contenu créatif, honnête et percutant.' },
+  { n: '04', title: 'Valorisez la confiance', text: "Bénéficiez d'un site web esthétique, performant et 100% conforme RGPD pour rassurer vos clients." },
+  { n: '05', title: 'Dominez votre marché', text: 'Gagnez en visibilité durable sur Google grâce à une expertise SEO qui place votre marque au premier plan.' },
+];
+---
+
+<Layout title="Zephyr Studio - Agence de communication digitale à Nice">
+  {/* HERO - titre Elsie 64px centré + tagline Lato 700 36px + bouton coral */}
+  <section class="hero">
+    <div class="hero__inner">
+      <h1 class="hero__title">
+        ZEPHYR STUDIO
+        <span class="hero__subtitle">Agence de communication digitale à Nice. Nous créons des marques modernes, impactantes et profondément authentiques.</span>
+      </h1>
+      <p class="hero__tagline">Donnez un nouvel élan à votre communication.</p>
+      <a href="/contact" class="hero__btn">Contactez-nous</a>
+    </div>
+  </section>
+
+  {/* NOTRE APPROCHE - image Small First à gauche + texte Lato 34px à droite */}
+  <section class="approche">
+    <div class="approche__inner">
+      <div class="approche__image">
+        <img src="/img/notre-approche.png" alt="Notre approche" width="571" height="804" loading="lazy" />
+      </div>
+      <div class="approche__text">
+        <h2 class="approche__title">Notre approche</h2>
+        <p>
+          Animés par une volonté de transparence et d'exigence esthétique, nous
+          accompagnons les entreprises audacieuses : startups en lancement, PME en
+          transition digitale et marques e-commerce de niche.
+        </p>
+        <p>
+          Composé de quatre experts complémentaires, notre studio allie la fluidité
+          du design graphique et de l'UX/UI à la puissance du développement web et
+          du webmarketing. Nous ne nous contentons pas de créer de belles interfaces :
+          nous construisons des outils optimisés pour la performance.
+        </p>
+        <p>
+          Notre approche repose sur l'honnêteté absolue : pas de jargon technique
+          inutile, des conseils justes, et des stratégies sur-mesure pensées pour convertir.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* NOTRE ÉQUIPE - 4 cartes avec rectangle coral derrière chaque portrait */}
+  <section class="equipe">
+    <div class="equipe__inner">
+      <h2 class="equipe__title">Notre Équipe</h2>
+      <div class="equipe__grid">
+        {team.map((m) => (
+          <article class="equipe__card">
+            <div class="equipe__frame">
+              <img src={m.img} alt={m.name} class="equipe__photo" width="321" height="471" loading="lazy" />
+            </div>
+            <p class="equipe__name">{m.name}</p>
+            <p class="equipe__age">{m.age} ans</p>
+            <p class="equipe__role">{m.role}</p>
+            <p class="equipe__role">{m.subRole}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* LE STUDIO - texte gauche + image droite */}
+  <section class="studio">
+    <div class="studio__inner">
+      <div class="studio__text">
+        <p class="studio__kicker">Zephyr Studio &ndash; Agence de communication digitale sur la Côte d'Azur</p>
+        <h2 class="studio__title">Le Studio</h2>
+        <p>
+          Beaucoup d'entreprises communiquent mais peu sont réellement entendues :
+          votre présence digitale manque-t-elle de souffle ?
+        </p>
+        <p>
+          Qu'il s'agisse d'un manque de cohérence stratégique, d'un site esthétique
+          mais inefficace, ou de réseaux sociaux gérés sans objectif précis, le constat
+          est souvent le même : une visibilité faible et une croissance freinée.
+        </p>
+        <p>
+          C'est précisément pour répondre à ces défis qu'est né Zephyr Studio.
+          Animés par une volonté de transparence et d'exigence esthétique, nous
+          accompagnons les entreprises audacieuses.
+        </p>
+      </div>
+      <div class="studio__image">
+        <img src="/img/section-studio.png" alt="Le Studio" width="488" height="718" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  {/* 5 RAISONS - section sombre #122233 image gauche + liste droite */}
+  <section class="raisons">
+    <div class="raisons__inner">
+      <div class="raisons__image">
+        <img src="/img/raisons-choisir.png" alt="Raisons de choisir Zephyr Studio" width="499" height="698" loading="lazy" />
+      </div>
+      <div class="raisons__content">
+        <h2 class="raisons__title">5 raisons de choisir<br />Zephyr Studio</h2>
+        <ol class="raisons__list">
+          {raisons.map((r) => (
+            <li class="raisons__item">
+              <span class="raisons__number">{r.n}</span>
+              <div class="raisons__text">
+                <h3>{r.title}</h3>
+                <p>{r.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a href="/contact" class="raisons__btn">Renseignements</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* HERO - bg hero-nice.png + overlay + texte centre */
+  .hero {
+    position: relative;
+    background: #eae1c6 url('/img/hero-nice.png') center/cover no-repeat;
+    padding: 80px var(--pad-x) 120px;
+    text-align: center;
+  }
+  .hero__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 64px;
+    color: #122233;
+    letter-spacing: 0.04em;
+    margin: 0;
+    line-height: 1.2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 100%;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .hero__subtitle {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 32px;
+    letter-spacing: normal;
+    max-width: 900px;
+    line-height: 1.4;
+  }
+  .hero__tagline {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 36px;
+    color: #f2ecda;
+    margin: 0;
+    max-width: 800px;
+  }
+  .hero__btn {
+    display: inline-block;
+    background: #df7e6d;
+    color: #000000;
+    font-family: var(--font-display);
+    font-size: 32px;
+    padding: 18px 48px;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+
+  /* NOTRE APPROCHE - image gauche + texte droite */
+  .approche {
+    background: #eae1c6;
+    padding: 100px var(--pad-x);
+  }
+  .approche__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 571px 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .approche__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .approche__title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 34px;
+    color: #000000;
+    margin: 0 0 32px;
+  }
+  .approche p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 34px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0 0 28px;
+  }
+
+  /* NOTRE EQUIPE */
+  .equipe {
+    background: #eae1c6;
+    padding: 100px var(--pad-x);
+  }
+  .equipe__inner {
+    max-width: var(--content-w);
+    margin: 0 auto;
+  }
+  .equipe__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    text-align: center;
+    color: #000000;
+    margin: 0 0 72px;
+  }
+  .equipe__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 321px);
+    justify-content: center;
+    gap: 32px;
+  }
+  .equipe__card {
+    text-align: center;
+  }
+  .equipe__frame {
+    background: #df7e6d;
+    width: 321px;
+    height: 471px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .equipe__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+  }
+  .equipe__name {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 24px;
+    color: #000000;
+    margin: 0;
+  }
+  .equipe__age,
+  .equipe__role {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 20px;
+    color: #000000;
+    margin: 4px 0 0;
+  }
+
+  @media (max-width: 1400px) {
+    .equipe__grid { grid-template-columns: repeat(2, 321px); }
+  }
+  @media (max-width: 720px) {
+    .equipe__grid { grid-template-columns: 321px; }
+  }
+
+  /* LE STUDIO - bg cream-light #f5f0e3, texte gauche + image droite */
+  .studio {
+    background: #f5f0e3;
+    padding: 100px var(--pad-x);
+  }
+  .studio__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 488px;
+    gap: 80px;
+    align-items: center;
+  }
+  .studio__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .studio__kicker {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #000000;
+    margin: 0 0 16px;
+  }
+  .studio__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #000000;
+    margin: 0 0 40px;
+  }
+  .studio p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 30px;
+    color: #000000;
+    line-height: 1.4;
+    margin: 0 0 24px;
+  }
+
+  /* 5 RAISONS - bg #122233, image gauche + contenu droite */
+  .raisons {
+    background: #122233;
+    padding: 100px var(--pad-x);
+  }
+  .raisons__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 499px 1fr;
+    gap: 80px;
+    align-items: flex-start;
+  }
+  .raisons__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .raisons__content {
+    min-width: 0;
+  }
+  .raisons__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 60px;
+    color: #b6dbe5;
+    line-height: 1.1;
+    margin: 0 0 64px;
+  }
+  .raisons__list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .raisons__item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 32px;
+    align-items: flex-start;
+  }
+  .raisons__number {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 50px;
+    color: #df7e6d;
+    line-height: 1;
+  }
+  .raisons__text h3 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 30px;
+    color: #ffffff;
+    margin: 0 0 8px;
+  }
+  .raisons__text p {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 30px;
+    color: #ffffff;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .raisons__btn {
+    display: inline-block;
+    background: #df7e6d;
+    color: #000000;
+    font-family: var(--font-display);
+    font-size: 32px;
+    padding: 18px 48px;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+
+  /* TABLET */
+  @media (max-width: 1200px) {
+    .approche__inner, .studio__inner, .raisons__inner {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+    .hero { padding: 60px var(--pad-x) 80px; }
+    .hero__title { font-size: 44px; }
+    .hero__subtitle { font-size: 22px; }
+    .hero__tagline { font-size: 26px; }
+    .hero__btn { font-size: 22px; padding: 14px 32px; }
+    .approche, .equipe, .studio, .raisons { padding: 64px var(--pad-x); }
+    .approche__title, .approche p { font-size: 22px; }
+    .equipe__title, .studio__title, .raisons__title { font-size: 40px; }
+    .equipe__title { margin-bottom: 48px; }
+    .studio__kicker, .studio p { font-size: 20px; }
+    .raisons__title { line-height: 1.2; margin-bottom: 40px; }
+    .raisons__number { font-size: 40px; }
+    .raisons__item { grid-template-columns: 80px 1fr; gap: 20px; }
+    .raisons__text h3, .raisons__text p { font-size: 20px; }
+    .raisons__btn { font-size: 22px; padding: 14px 32px; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .hero { padding: 40px var(--pad-x) 56px; }
+    .hero__inner { gap: 28px; }
+    .hero__title { font-size: 30px; letter-spacing: 0.02em; }
+    .hero__subtitle { font-size: 16px; }
+    .hero__tagline { font-size: 20px; }
+    .hero__btn { font-size: 18px; padding: 12px 24px; }
+    .approche, .equipe, .studio, .raisons { padding: 48px var(--pad-x); }
+    .approche__title, .approche p { font-size: 17px; }
+    .equipe__title, .studio__title, .raisons__title { font-size: 28px; }
+    .equipe__title { margin-bottom: 32px; }
+    .studio__kicker, .studio p { font-size: 16px; }
+    .raisons__title { font-size: 28px; margin-bottom: 32px; }
+    .raisons__list { gap: 24px; margin-bottom: 40px; }
+    .raisons__item { grid-template-columns: 56px 1fr; gap: 16px; }
+    .raisons__number { font-size: 32px; }
+    .raisons__text h3, .raisons__text p { font-size: 16px; }
+    .raisons__btn { font-size: 16px; padding: 12px 24px; }
+  }
+</style>
